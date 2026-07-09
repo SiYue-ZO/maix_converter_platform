@@ -91,10 +91,13 @@ def main():
     try:
         dataset_dir = prepare_dataset_path(dataset_path, job_dir)
         metadata["prepared_dataset"] = str(dataset_dir)
+        metadata["stage"] = "prepare_done"
         write_job_json(job_dir, metadata)
 
         suffix = model_path.suffix.lower()
         if suffix == ".pt":
+            metadata["stage"] = "exporting"
+            write_job_json(job_dir, metadata)
             model_path = export_pt_to_onnx(
                 pt_path=model_path,
                 job_dir=job_dir,
@@ -105,10 +108,13 @@ def main():
                 simplify=args.simplify_onnx,
             )
             metadata["exported_onnx"] = str(model_path)
+            metadata["stage"] = "export_done"
             write_job_json(job_dir, metadata)
         elif suffix != ".onnx":
             raise ValueError(f"unsupported model suffix: {model_path.suffix}, expected .pt or .onnx")
 
+        metadata["stage"] = "prebuilding"
+        write_job_json(job_dir, metadata)
         prepare_job(
             job_dir=job_dir,
             model_path=model_path,
@@ -118,6 +124,11 @@ def main():
             labels=labels,
             images_num=args.images_num,
         )
+        metadata["stage"] = "prebuild_done"
+        write_job_json(job_dir, metadata)
+
+        metadata["stage"] = "pulsar2"
+        write_job_json(job_dir, metadata)
         run_pulsar2_job(
             job_dir=job_dir,
             model_name=model_name,
@@ -125,10 +136,16 @@ def main():
             images_num=args.images_num,
             fast=args.fast,
         )
+        metadata["stage"] = "pulsar2_done"
+        write_job_json(job_dir, metadata)
+
+        metadata["stage"] = "packaging"
+        write_job_json(job_dir, metadata)
         zip_path = package_outputs(job_dir, model_name, profile=profile)
         metadata.update(
             {
                 "status": "success",
+                "stage": "done",
                 "completed_at": now_iso(),
                 "zip": str(zip_path),
             }

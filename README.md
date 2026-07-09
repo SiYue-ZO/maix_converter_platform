@@ -38,11 +38,18 @@ cd maix_converter_platform
 
 ## 2. 准备 Python 环境
 
-建议使用 conda 单独创建一个环境：
+如果你使用 conda，建议创建一个专用环境：
 
 ```bash
 conda create -n maix-converter python=3.11
 conda activate maix-converter
+```
+
+如果你更喜欢使用 `venv`，也可以这样创建：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 安装 Web 服务依赖：
@@ -198,7 +205,26 @@ cd maix_converter_platform
 conda activate maix-converter
 ```
 
-启动服务：
+如果你使用 `venv`，请确保激活：
+
+```bash
+source .venv/bin/activate
+```
+
+推荐使用项目根目录下的一键启动脚本：
+
+```bash
+./start.sh
+```
+
+该脚本会自动：
+
+- 激活 `.venv`（如果存在）
+- 安装前端依赖（`frontend/node_modules` 不存在时）
+- 构建前端静态文件到 `web/static`
+- 启动后端 `uvicorn web.app:app`
+
+如果你需要手动启动：
 
 ```bash
 uvicorn web.app:app --host 0.0.0.0 --port 8000
