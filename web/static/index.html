@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f8fb" />
     <title>Maix Converter Platform</title>
+    <script defer src="/static/assets/i18n.js"></script>
     <script type="module" crossorigin src="/static/assets/index-D2kaw-2a.js"></script>
     <link rel="stylesheet" crossorigin href="/static/assets/index-fd0NrdWd.css" />
     <link rel="stylesheet" href="/static/assets/polish.css" />
@@ -21,6 +22,10 @@
       <div class="topbar-meta">
         <div class="support-chip">MaixCam / MaixCam2 · YOLO26 · YOLO11 · YOLOv8</div>
         <span class="env-badge" id="envBadge" hidden></span>
+        <label class="language-control" title="语言" aria-label="语言">
+          <span data-i18n="language.label">语言</span>
+          <select id="languageSelect"></select>
+        </label>
         <button class="theme-toggle" id="themeToggle" type="button" title="切换主题" aria-label="切换深色/浅色主题">
           <span class="theme-icon theme-icon-light">☀</span>
           <span class="theme-icon theme-icon-dark">☾</span>
