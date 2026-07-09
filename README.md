@@ -98,6 +98,61 @@ docker ps
 
 Windows 下如果 Docker 转换阶段报错，优先查看任务目录里的 `convert.log`。如果日志显示路径挂载失败，建议把项目放到纯英文路径下，比如 `C:\maix_converter_platform`，避免中文目录、特殊符号或过深路径影响 Docker bind mount。
 
+### 3.1 自动部署转换镜像
+
+项目提供了一个可选的一键部署脚本，用来自动检查、导入、下载、构建和验证 Pulsar2 / TPU-MLIR Docker 镜像：
+
+```bash
+scripts/setup_toolchains.sh
+```
+
+直接运行脚本会进入引导式菜单：
+
+```text
+请选择要部署的转换环境：
+  1) MaixCAM / MaixCAM Pro（TPU-MLIR，生成 .cvimodel）
+  2) MaixCam2（Pulsar2，生成 .axmodel）
+  3) 两者都部署
+```
+
+也可以查看所有参数：
+
+```bash
+scripts/setup_toolchains.sh --help
+```
+
+如果你已经下载好了镜像包，建议优先使用本地文件导入，最稳定：
+
+```bash
+# 只部署 MaixCam2 使用的 Pulsar2
+scripts/setup_toolchains.sh pulsar2 --pulsar2-tar /path/to/ax_pulsar2_6.0.tar.gz
+
+# 只部署 MaixCAM / MaixCAM Pro 使用的 TPU-MLIR
+scripts/setup_toolchains.sh tpumlir --tpuc-dev-tar /path/to/tpuc_dev_v3.4.tar.gz
+```
+
+如果希望脚本自动下载镜像包，需要显式加下载参数。镜像包比较大，下载时间取决于网络环境：
+
+```bash
+# 下载并部署 Pulsar2
+scripts/setup_toolchains.sh pulsar2 --download-pulsar2
+
+# 拉取或下载 sophgo/tpuc_dev，并构建 maixcam-tpumlir:v3.4
+scripts/setup_toolchains.sh tpumlir --download-tpuc-dev
+
+# 两套工具链都部署
+scripts/setup_toolchains.sh all --download-pulsar2 --download-tpuc-dev
+```
+
+脚本默认使用的镜像名和平台转换时一致：
+
+```text
+pulsar2:6.0
+maixcam-tpumlir:v3.4
+```
+
+如果官方下载链接变化，可以用 `--pulsar2-url` 或 `--tpuc-dev-url` 临时覆盖。脚本默认不会自动下载大文件，只有传入 `--download-pulsar2` 或 `--download-tpuc-dev` 时才会联网下载。
+
 ## 4. 安装 Pulsar2 Docker 镜像
 
 MaixCam2 模型转换使用的是 AX620E 工具链。按照 [Sipeed MaixCAM2 模型转换文档](https://wiki.sipeed.com/maixpy/doc/zh/ai_model_converter/maixcam2.html)，推荐把 Pulsar2 放在 Docker 里运行，这样可以避免宿主机 Python、系统库和工具链版本不匹配。
