@@ -365,9 +365,9 @@ source .venv/bin/activate
 该脚本会自动：
 
 - 激活 `.venv`（如果存在）
-- 安装前端依赖（`frontend/node_modules` 不存在时）
-- 构建前端静态文件到 `web/static`
 - 启动后端 `uvicorn web.app:app`
+
+说明：本仓库提供了已构建的纯静态前端文件到 `web/static`，无需 `npm` 或 `node`，直接运行 `./start.sh` 即可。本地开发（修改 TypeScript 或使用 Vite）仍然可以在 `frontend/` 中进行，但不影响直接运行服务器。
 
 如果你需要手动启动：
 
